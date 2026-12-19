@@ -108,19 +108,12 @@ fun SettingsPage(
                     },
                 )
                 SwitchPreference(
-                    title = "顶栏和底栏模糊",
-                    summary = "毛玻璃效果，内容从栏下透出",
+                    title = "模糊",
                     checked = blurBars,
                     onCheckedChange = onBlurBarsChange,
                 )
-            }
-        }
-        item {
-            SmallTitle(text = "交互")
-            Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                 SwitchPreference(
                     title = "预测性返回手势",
-                    summary = "返回时跟手预览，可中途取消",
                     checked = predictiveBackEnabled,
                     onCheckedChange = onPredictiveBackChange,
                 )
@@ -152,56 +145,4 @@ object AboutInfo {
         "AndroidX (Core / Activity / Lifecycle)" to "Apache-2.0 · 官方基础库",
         "Kotlin & Kotlin Coroutines" to "Apache-2.0 · 语言与协程",
     )
-}
-
-@Composable
-fun AboutPage(innerPadding: PaddingValues) {
-    val context = LocalContext.current
-    fun open(url: String) {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    }
-
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = innerPadding,
-    ) {
-        item {
-            SmallTitle(text = "应用")
-            Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                BasicComponent(title = "名称", summary = "Miuix Demo")
-                BasicComponent(title = "版本", summary = BuildConfig.VERSION_NAME)
-            }
-        }
-        item {
-            SmallTitle(text = "作者")
-            Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                ArrowPreference(
-                    title = "GitHub",
-                    summary = "@${AboutInfo.GITHUB_USER}",
-                    onClick = { open(AboutInfo.GITHUB_URL) },
-                )
-                ArrowPreference(
-                    title = "示例工程源码",
-                    summary = "github.com/${AboutInfo.GITHUB_USER}/miuix-sample",
-                    onClick = { open(AboutInfo.REPO_URL) },
-                )
-            }
-        }
-        item {
-            SmallTitle(text = "开源库")
-            Card(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                AboutInfo.libraries.forEach { (name, license) ->
-                    BasicComponent(title = name, summary = license)
-                }
-            }
-        }
-        item {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                SmallTitle(text = "本示例以 Apache-2.0 许可开源")
-            }
-        }
-    }
 }

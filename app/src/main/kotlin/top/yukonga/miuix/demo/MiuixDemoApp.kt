@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -40,10 +38,8 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
 import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -57,8 +53,8 @@ private enum class Page(val label: String, val icon: ImageVector) {
  * Second-level screens pushed on top of a tab. They hide the tab bar and get a
  * back arrow in the top bar, so every sub page behaves the same way.
  */
-private enum class SubPage(val title: String) {
-    About("关于"),
+private enum class SubPage {
+    About,
 }
 
 @Composable
@@ -151,21 +147,15 @@ fun MiuixDemoApp() {
 
         Scaffold(
             topBar = {
-                SmallTopAppBar(
-                    title = subPage?.title ?: currentPage.label,
-                    color = barColor,
-                    modifier = barBlurModifier,
-                    navigationIcon = {
-                        if (subPage != null) {
-                            IconButton(onClick = { subPage = null }) {
-                                Icon(
-                                    painter = rememberSymbolPainter(MiuixIcons.Symbol.Back),
-                                    contentDescription = "返回",
-                                )
-                            }
-                        }
-                    },
-                )
+                // AboutPage is self-managing (its own Scaffold + transparent/frosted
+                // top bar), so hide the shared bar entirely while it is open.
+                if (subPage != SubPage.About) {
+                    SmallTopAppBar(
+                        title = currentPage.label,
+                        color = barColor,
+                        modifier = barBlurModifier,
+                    )
+                }
             },
             bottomBar = {
                 // The About page is a sub page: hide the tab bar so it reads as a
@@ -215,12 +205,7 @@ fun MiuixDemoApp() {
                     when {
                         // key() keeps each sub page's scroll state separate from the
                         // tab content that shares this composition slot.
-                        subPage != null -> key(subPage) {
-                            when (subPage) {
-                                SubPage.About -> AboutPage(innerPadding = innerPadding)
-                                null -> Unit
-                            }
-                        }
+                        subPage == SubPage.About -> AboutPage(onBack = { subPage = null })
                         currentPage == Page.Device -> DeviceInfoPage(innerPadding = innerPadding, isDark = isDark)
                         else -> SettingsPage(
                             innerPadding = innerPadding,
